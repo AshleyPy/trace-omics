@@ -31,3 +31,33 @@ config/local.R
 .env
 *.pem
 *.key
+
+# TRACE-Omics research artefact protection
+*.rds
+*.RData
+*.rda
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.safetensors
+
+# Local and restricted data
+/private/
+/artifacts/
+/data/raw/
+/data/processed/
+/results/private/
+/prototype/private/
+/models/private/
+/.env
+/.env.*
+!/.env.example
+
+# Local development environments
+/.venv/
+/renv/library/
+/renv/staging/
+
+# Private prediction outputs
+*_predictions_private.csv

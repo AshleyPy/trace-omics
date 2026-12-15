@@ -1,0 +1,249 @@
+framework: TRACE-Omics
+schema_version: "1.1"
+methodology_reference: Revised Chapter 3
+seed: 7832
+
+shared_infrastructure:
+  data_ingestion: "Section 3.1"
+  computational_reproducibility: "Section 3.7"
+  research_governance: "Section 3.8"
+  positive_class: case
+  negative_class: control
+  count_orientation: genes_by_samples
+
+experiments:
+
+  EXP01:
+    name: Factorial analytical benchmarking
+    chapter_section: "3.2"
+    objective: Establish analytical suitability.
+    manipulated_component: analytical_pipeline
+    depends_on: []
+    implementation_status: reconciliation_required
+
+    structural_characterisation:
+      diseases: [TB, RA, UC, CD, T1D]
+      preprocessing_count: 5
+      feature_selection_method_count: 8
+      reference: raw_counts
+
+    predictive_benchmark:
+      diseases: [TB, RA, UC, CD]
+      development_fraction: 0.70
+      holdout_fraction: 0.30
+      preprocessing:
+        - VST_fSVA
+        - VST_ComBatRef
+        - ComBatSeq_log1p
+      feature_selection:
+        - information_gain
+        - importance
+        - boruta
+        - mrmr
+        - cmim
+      classifiers:
+        - Naive_Bayes
+        - Linear_SVM
+        - RBF_SVM
+        - C5_0
+        - Random_Forest
+        - LightGBM
+        - XGBoost
+      configurations_per_disease: 105
+      total_configurations: 420
+      class_imbalance_correction: none
+      resampling: nested_cv
+      outer_folds: 5
+      inner_folds: 10
+      tuning_evaluations: 20
+      tuning_metric: classif.bacc
+      primary_development_metric: AUROC
+      historical_fitting_verification: incomplete
+
+  EXP02:
+    name: Matched sampling and sensitivity analysis
+    chapter_section: "3.3"
+    objective: Investigate analytical robustness.
+    manipulated_component: input_data
+    additional_modified_component: model_development
+    depends_on: [EXP01]
+    implementation_status: reconciliation_required
+
+    design:
+      diseases: [TB, RA, UC, CD]
+      sampling: study_stratified_downsampling
+      total_n_per_disease: 82
+      cases: 41
+      controls: 41
+      development_n: 66
+      development_cases: 33
+      development_controls: 33
+      holdout_n: 16
+      holdout_cases: 8
+      holdout_controls: 8
+      configurations_per_disease: 105
+      selected_features: 50
+      resampling: cross_validation
+      folds: 5
+      repeats: 1
+      classifier_configuration: fixed
+      primary_evaluation: development
+      interpretation: joint_sampling_sensitivity
+
+  EXP03:
+    name: Study-disjoint model development and evaluation
+    chapter_section: "3.4"
+    objective: Investigate study transportability.
+    manipulated_component: resampling_design
+    depends_on: [EXP01]
+    implementation_status: reconciliation_required
+
+    design:
+      diseases: [TB, RA, UC, CD, T1D]
+      resampling: LOSOCV
+      preprocessing_candidates:
+        - VST
+        - log2_CPM_plus_1
+      feature_selection: RF_importance
+      feature_counts: [25, 50, 100]
+      classifier: Random_Forest
+      class_weighting:
+        - unweighted
+        - inverse_frequency
+      fit_preprocessing_on_source_only: true
+      fit_feature_selection_on_source_only: true
+      evaluation_conditions:
+        - complete_study_exclusion
+        - represented_study_holdout
+      selection_evidence: development_stage
+      independent_external_validation: false
+
+  EXP04:
+    name: Matched classifier evaluation
+    chapter_section: "3.5"
+    objective: Establish classifier competitiveness.
+    manipulated_component: classifier
+    depends_on: [EXP01, EXP03]
+    implementation_status: reconciliation_required
+
+    design:
+      diseases: [TB, RA, UC, CD, T1D]
+      preprocessing: log2_CPM_plus_1
+      feature_selection: RF_importance
+      classifiers:
+        - LightGBM
+        - TabPFN
+        - RLR
+        - sLDA
+        - PLS
+        - RF
+      matched_feature_identities: true
+      matched_evaluation_assignments: true
+      evaluation_conditions:
+        - development_CV
+        - represented_study_holdout
+        - LOSOCV
+      evaluation_tasks: 43
+      classifier_evaluations: 258
+      retain_all_classifiers_for_holdout: true
+
+  EXP05:
+    name: Development-population composition and disease exclusion
+    chapter_section: "3.6"
+    objective: Investigate disease-population generalisability.
+    manipulated_component: development_population
+    depends_on: [EXP01, EXP02, EXP03, EXP04]
+    implementation_status: reconciliation_required
+
+    design:
+      common_gene_universe: 4450
+      common_holdout_n: 741
+
+      model_A:
+        diseases: [RA, UC, CD, T1D]
+        development_n: 1155
+
+      model_B:
+        diseases: [TB, RA, UC, CD, T1D]
+        development_n: 1478
+        added_TB_observations: 323
+
+      matched_model_B:
+        development_n: 1155
+        repetitions: 5
+        retain_TB_observations: true
+        match_model_A_class_counts: true
+        preprocessing_condition: no_BEC
+
+      preprocessing:
+        normalisation: log2_CPM_plus_1
+        conditions:
+          - no_BEC
+          - source_fitted_study_adjustment
+
+      feature_selection:
+        source_only: true
+        selected_features: 100
+
+      classifiers:
+        RF:
+          implementation: ranger
+          num_trees: 1000
+          min_node_size: 5
+          mtry: 10
+          num_threads: 2
+          class_weighting: unweighted
+
+        RLR:
+          implementation: glmnet
+          family: binomial
+          alpha: 0
+          lambda: 0.1
+          standardize: true
+
+      disease_exclusion:
+        ordinary_tasks: 5
+        strict_tasks: 2
+        strict_targets: [UC, CD]
+        exclude_shared_physical_studies: true
+
+      fit_counts:
+        pooled_comparison: 8
+        matched_size: 10
+        disease_exclusion: 28
+        total: 46
+
+      prototype:
+        version: "0.1.0"
+        principal_model: Model_B_RF
+        comparator_model: Model_A_RF
+        normalisation_gene_count: 4450
+        selected_features: 100
+        inference_threads: 1
+        threshold: 0.50
+        reproduction_tolerance: 1.0e-10
+        intended_use: research_only
+        public_model_distribution: approval_required
+
+shared_evaluation:
+  discrimination:
+    - AUROC
+    - AUPRC
+  classification:
+    - BACC
+    - sensitivity
+    - specificity
+  probability_error:
+    - Brier
+  research_specific_evaluation:
+    - structural_characterisation
+    - feature_stability
+    - calibration
+    - performance_uncertainty
+    - population_transportability
+
+release_governance:
+  restricted_data_distribution: prohibited_without_approval
+  fitted_model_distribution: approval_required
+  synthetic_demonstration: permitted_subject_to_review
+  clinical_validation: not_established
