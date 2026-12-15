@@ -1,34 +1,37 @@
-
-cff-version: 1.2.0
+﻿cff-version: 1.2.0
 message: "If you use TRACE-Omics in your research, please cite this software."
 type: software
 
-title: "TRACE-Omics: A Framework for Robust and Generalisable Transcriptomic Machine Learning"
+title: "TRACE-Omics: A Reproducible Machine Learning Framework for Predictive Reliability, Generalisability and Deployment"
 
 authors:
   - family-names: Ehlers
     given-names: Ashley
+    affiliation: Stellenbosch University
+
+version: 0.2.1
+date-released: 2026-12-15
 
 abstract: >-
-  TRACE-Omics is a research framework developed to investigate
-  the robustness, reproducibility and cross-cohort generalisability
-  of machine-learning models trained on high-dimensional
-  transcriptomic data. The framework examines the influence
-  of analytical pipeline choices, cohort heterogeneity and
-  validation strategies on predictive performance.
+  TRACE-Omics is a modular machine learning framework integrating
+  statistical learning, predictive reliability assessment,
+  distribution-shift evaluation, data engineering, reproducible
+  software development and model deployment.
 
 keywords:
-  - transcriptomics
   - machine learning
+  - medical AI
+  - transcriptomics
   - bioinformatics
-  - computational biology
-  - reproducibility
+  - statistical learning
   - generalisability
-  - cross-cohort validation
-  - model transportability
+  - transportability
+  - distribution shift
+  - MLOps
+  - computational reproducibility
+  - model deployment
 
 repository-code: "https://github.com/AshleyPy/trace-omics"
 url: "https://github.com/AshleyPy/trace-omics"
 
 license: MIT
-
