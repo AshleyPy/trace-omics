@@ -8,7 +8,7 @@ TRACE-Omics is a modular machine learning framework designed to investigate the 
 
 Rather than treating predictive accuracy as the sole measure of model quality, TRACE-Omics evaluates the reliability of the complete analytical pipeline, from data ingestion and preprocessing to model development, independent evaluation and deployment.
 
-## Engineering highlights
+## Highlights
 
 - Modular ML pipelines with configurable analytical components.
 - Participant-aware and study-disjoint resampling.
