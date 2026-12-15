@@ -1,5 +1,7 @@
 # TRACE-Omics
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25239515.svg)](https://doi.org/10.5281/zenodo.25239515)
+
 ### A reproducible machine learning framework for predictive reliability, generalisability and deployment
 
 **Machine Learning · Medical AI · Data Engineering · MLOps · Distribution Shift · Reproducible Research**
