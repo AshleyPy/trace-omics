@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!R/
+!R/predict_trace.R
+!R/model_service.R
+!api/
+!api/plumber.R
+!scripts/
+!scripts/run_api.R
